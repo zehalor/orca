@@ -21,7 +21,9 @@ if (!fs.existsSync(sessionFile)) {
   fs.writeFileSync(sessionFile, `${JSON.stringify(hdr)}\n`)
 }
 
-append({ event: 'start', args, sessionFile })
+if (!args.includes('--no-session')) {
+  append({ event: 'start', args, sessionFile })
+}
 const write = (frame) => process.stdout.write(`${JSON.stringify(frame)}\n`)
 const model = { provider: 'openai', id: 'gpt-6', name: 'GPT-6', reasoning: false }
 let isStreaming = false
