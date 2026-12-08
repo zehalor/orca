@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -11,10 +11,8 @@ import {
   type AgentJournalRenderItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import {
-  closeTestAgentSessionDatabase,
-  openTestAgentSessionDatabase
-} from '../../runtime/agent-session/records/agent-session-record-store-test-harness'
+import { openTestAgentSessionDatabase } from '../../runtime/agent-session/records/agent-session-record-store-test-harness'
+import { cleanupTranscriptTestResources } from '../../native-chat/agent-session-journal/transcript-cleanup.test-fixture'
 import { openStructuredAgentSessionConversationJournal } from '../../native-chat/agent-session-wire/host/structured-agent-session-conversation-open'
 import {
   recordingStructuredAgentSessionLogger,
@@ -94,13 +92,7 @@ afterEach(async () => {
   installClaudeProfileRouter(undefined)
   vi.useRealTimers()
   vi.restoreAllMocks()
-  for (const close of closers.splice(0)) {
-    await close()
-  }
-  for (const root of roots.splice(0)) {
-    await closeTestAgentSessionDatabase(join(root, 'state'))
-    await rm(root, { recursive: true, force: true })
-  }
+  await cleanupTranscriptTestResources(closers, roots)
 })
 
 async function relaunchAfter(

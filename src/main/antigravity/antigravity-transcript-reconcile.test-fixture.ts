@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -8,10 +8,8 @@ import {
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { agentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
-import {
-  closeTestAgentSessionDatabase,
-  openTestAgentSessionDatabase
-} from '../runtime/agent-session/records/agent-session-record-store-test-harness'
+import { openTestAgentSessionDatabase } from '../runtime/agent-session/records/agent-session-record-store-test-harness'
+import { cleanupTranscriptTestResources } from '../native-chat/agent-session-journal/transcript-cleanup.test-fixture'
 import { openStructuredAgentSessionConversationJournal } from '../native-chat/agent-session-wire/host/structured-agent-session-conversation-open'
 import { refreshOpenStructuredAgentSessionAtRestHistory } from '../native-chat/agent-session-wire/host/structured-agent-session-at-rest-history-refresh'
 import type { StructuredAgentSessionHostSession } from '../native-chat/agent-session-wire/host/structured-agent-session-host-types'
@@ -76,14 +74,8 @@ function antigravityRecord(
 const roots: string[] = []
 const closers: (() => Promise<void>)[] = []
 
-export async function cleanupAntigravityReconcileHarnesses(): Promise<void> {
-  for (const close of closers.splice(0)) {
-    await close()
-  }
-  for (const root of roots.splice(0)) {
-    await closeTestAgentSessionDatabase(join(root, 'state'))
-    await rm(root, { recursive: true, force: true })
-  }
+export function cleanupAntigravityReconcileHarnesses(): Promise<void> {
+  return cleanupTranscriptTestResources(closers, roots)
 }
 
 export async function setupAntigravityReconcileHarness(sessionId: string) {
